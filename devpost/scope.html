@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tally Up — Revised Scope</title>
+<style>
+  :root {
+    --raspberry: #B8336A;
+    --orange: #F2AF29;
+    --sage: #70B77E;
+    --sky: #05B2DC;
+    --slate: #37505C;
+    --cream: #FFF8F0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--cream);
+    color: var(--slate);
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+  }
+  h1, h2, h3 {
+    font-family: 'Fredoka', 'Nunito', sans-serif;
+    font-weight: 600;
+  }
+  .wrap {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+  .pill {
+    display: inline-block;
+    background: var(--raspberry);
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    margin-bottom: 0.75rem;
+  }
+  h1 {
+    font-size: 2.1rem;
+    margin: 0.3rem 0 0.5rem;
+    color: var(--slate);
+  }
+  .tagline {
+    font-size: 1.1rem;
+    color: var(--slate);
+    opacity: 0.8;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.6rem 1.8rem;
+    margin-bottom: 1.4rem;
+    box-shadow: 0 2px 10px rgba(55, 80, 92, 0.06);
+    border-left: 4px solid var(--sky);
+  }
+  .card.kernel { border-left-color: var(--raspberry); background: #fdf2f6; }
+  .card h2 {
+    font-size: 1.05rem;
+    margin: 0 0 0.6rem;
+    color: var(--raspberry);
+  }
+  .card.kernel h2 { color: var(--raspberry); }
+  .card p { margin: 0.3rem 0; }
+  .quote {
+    font-style: italic;
+    color: var(--slate);
+    opacity: 0.85;
+  }
+
+  /* diagram */
+  .diagram {
+    margin: 1rem 0 2rem;
+    text-align: center;
+  }
+  .diagram svg { max-width: 100%; height: auto; }
+
+  /* reveal sections */
+  details {
+    background: white;
+    border-radius: 14px;
+    margin-bottom: 0.9rem;
+    box-shadow: 0 2px 8px rgba(55, 80, 92, 0.05);
+    overflow: hidden;
+  }
+  summary {
+    cursor: pointer;
+    padding: 1rem 1.4rem;
+    font-weight: 700;
+    font-family: 'Fredoka', sans-serif;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary .tag {
+    width: 10px; height: 10px; border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .now summary .tag { background: var(--sage); }
+  .later summary .tag { background: var(--orange); }
+  .cut summary .tag { background: var(--raspberry); }
+  summary .arrow { margin-left: auto; transition: transform 0.2s; opacity: 0.5; }
+  details[open] summary .arrow { transform: rotate(90deg); }
+  .panel {
+    padding: 0 1.4rem 1.2rem 2.5rem;
+  }
+  .panel ul { margin: 0; padding-left: 1.1rem; }
+  .panel li { margin-bottom: 0.5rem; }
+  .panel li .why { color: var(--slate); opacity: 0.7; font-size: 0.92rem; }
+
+  footer {
+    text-align: center;
+    margin-top: 2.5rem;
+    font-size: 0.85rem;
+    opacity: 0.55;
+  }
+  .section-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    color: var(--slate);
+    opacity: 0.55;
+    margin: 2rem 0 0.7rem;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="pill">Scope — revised</span>
+    <h1>Tally Up</h1>
+    <p class="tagline">A phone-first face over your own Google Sheet — logging a transaction updates the real spreadsheet you already trust, instantly, both ways.</p>
+  </header>
+
+  <div class="diagram">
+    <svg viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg">
+      <!-- phone -->
+      <rect x="40" y="40" width="130" height="140" rx="18" fill="white" stroke="#37505C" stroke-width="2.5"/>
+      <rect x="55" y="58" width="100" height="90" rx="6" fill="#FDF2F6"/>
+      <circle cx="105" cy="165" r="7" fill="#B8336A"/>
+      <text x="105" y="100" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" fill="#B8336A" font-weight="600">Tally Up</text>
+      <text x="105" y="120" text-anchor="middle" font-family="Nunito, sans-serif" font-size="10" fill="#37505C">Log: Milk</text>
+      <text x="105" y="134" text-anchor="middle" font-family="Nunito, sans-serif" font-size="10" fill="#B8336A">-₦1,500</text>
+
+      <!-- arrows both ways -->
+      <line x1="178" y1="95" x2="330" y2="95" stroke="#05B2DC" stroke-width="2.5" marker-end="url(#arrowSky)"/>
+      <line x1="330" y1="130" x2="178" y2="130" stroke="#70B77E" stroke-width="2.5" marker-end="url(#arrowSage)"/>
+      <text x="254" y="82" text-anchor="middle" font-family="Nunito, sans-serif" font-size="10" fill="#05B2DC">writes</text>
+      <text x="254" y="150" text-anchor="middle" font-family="Nunito, sans-serif" font-size="10" fill="#70B77E">reads</text>
+
+      <!-- sheet -->
+      <rect x="340" y="30" width="170" height="160" rx="10" fill="white" stroke="#37505C" stroke-width="2.5"/>
+      <rect x="340" y="30" width="170" height="26" rx="10" fill="#70B77E"/>
+      <text x="425" y="47" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="11" fill="white" font-weight="600">Your Google Sheet</text>
+      <g font-family="Nunito, sans-serif" font-size="9.5" fill="#37505C">
+        <line x1="340" y1="80" x2="510" y2="80" stroke="#eee"/>
+        <line x1="340" y1="105" x2="510" y2="105" stroke="#eee"/>
+        <line x1="340" y1="130" x2="510" y2="130" stroke="#eee"/>
+        <line x1="340" y1="155" x2="510" y2="155" stroke="#eee"/>
+        <text x="350" y="73">Date</text><text x="420" y="73">Desc</text><text x="470" y="73">Amt</text>
+        <text x="350" y="98">Oct 4</text><text x="420" y="98">Groceries</text><text x="470" y="98" fill="#B8336A">-3,200</text>
+        <text x="350" y="123">Oct 5</text><text x="420" y="123">Salary</text><text x="470" y="123" fill="#70B77E">+120k</text>
+        <text x="350" y="148" font-weight="700">Oct 6</text><text x="420" y="148" font-weight="700">Milk</text><text x="470" y="148" fill="#B8336A" font-weight="700">-1,500</text>
+      </g>
+
+      <!-- "you" opening it directly -->
+      <text x="610" y="70" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="12" fill="#37505C" font-weight="600">You</text>
+      <circle cx="610" cy="100" r="22" fill="#F2AF29" opacity="0.25"/>
+      <text x="610" y="106" text-anchor="middle" font-size="18">📱</text>
+      <line x1="534" y1="100" x2="582" y2="100" stroke="#37505C" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrowSlate)"/>
+      <text x="558" y="90" text-anchor="middle" font-family="Nunito, sans-serif" font-size="9" fill="#37505C">opens anytime</text>
+
+      <defs>
+        <marker id="arrowSky" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#05B2DC"/></marker>
+        <marker id="arrowSage" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#70B77E"/></marker>
+        <marker id="arrowSlate" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#37505C"/></marker>
+      </defs>
+    </svg>
+  </div>
+
+  <div class="card kernel">
+    <h2>The Unique Kernel</h2>
+    <p>Not a database wearing a nice UI — the spreadsheet <em>is</em> the backend. Tally Up reads and writes live to your own Google Sheet, so the data never leaves your control.</p>
+    <p class="quote">"I think it was mainly the data ownership." — even though you built the first version yourself, it felt out of your control, because the spreadsheet was never the real source of truth.</p>
+  </div>
+
+  <div class="card">
+    <h2>Who It's For</h2>
+    <p>You — 7 personal and 2 business accounts, multiple currencies. You built a full version of this already and stopped using it after about two months, even with a phone shortcut set up, because the data lived in a database you couldn't see or touch directly.</p>
+  </div>
+
+  <div class="card">
+    <h2>The Core Loop</h2>
+    <p>Open Tally Up → pick an account → expense or inflow → amount + description → submit. That's now a real row in your actual Google Sheet — the same file, open it directly any time.</p>
+  </div>
+
+  <div class="card">
+    <h2>What "Working" Looks Like</h2>
+    <p>Log an expense in Tally Up. Open Google Sheets on your phone. See that exact row already there. No export button, no sync status — just the same data, live, in the file that's actually yours.</p>
+  </div>
+
+  <div class="section-label">The Plan — tap to expand</div>
+
+  <details class="now" open>
+    <summary><span class="tag"></span> Now — the POC boundary <span class="arrow">▸</span></summary>
+    <div class="panel">
+      <ul>
+        <li>Google Sheets as the live backend — one Sheet, one tab per account, mirroring your current structure</li>
+        <li>Sign in with Google — replaces the old separate login entirely</li>
+        <li>Add accounts — creates a new tab in the Sheet, same as before</li>
+        <li>Import via template — download, fill in, upload; appends into an account's tab (new or existing), same capability you already have, now writing to the Sheet instead of Supabase. Confirmed: your real workbook (Date, Description, signed Amount, running Balance) already matches this shape — bringing your real 9 accounts in is close to a direct upload</li>
+        <li>Multi-account (personal/business) + multi-currency (₦, $, £) dashboard, reading live off the Sheet</li>
+        <li>Log a transaction — writes directly to that account's tab as a new row</li>
+        <li>Per-account view: balance + history, read directly from the Sheet</li>
+        <li>Fast, phone-first, low friction</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="later">
+    <summary><span class="tag"></span> Later — worth doing, not now <span class="arrow">▸</span></summary>
+    <div class="panel">
+      <ul>
+        <li>Letting someone else use Tally Up with their own Google Sheet <span class="why">— cheaper now, since each person's data lives in their own Google account, not a shared database</span></li>
+        <li>Optimizing the logging flow itself (fewer taps/screens) <span class="why">— real feedback, but secondary: ownership was the root cause, not step count</span></li>
+        <li>Investments: treasury bills, fixed deposits, stocks</li>
+        <li>Archive an account instead of deleting it</li>
+        <li>Reconcile against the bank — compare your banking app's balance against Tally Up's</li>
+        <li>Monthly summary — total in, total out, net per account</li>
+        <li>Categories or tags for spending summaries</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="cut">
+    <summary><span class="tag"></span> Explicitly Cut <span class="arrow">▸</span></summary>
+    <div class="panel">
+      <ul>
+        <li><strong>Export to Excel</strong> <span class="why">— redundant now; the live data already lives in a real Google Sheet</span></li>
+        <li><strong>A separate backup feature</strong> <span class="why">— Google Sheets' own Version History (File → Version History) already covers this</span></li>
+        <li><strong>Supabase + its own sign-up/sign-in/account settings</strong> <span class="why">— replaced entirely by Google Sheets + signing in with Google; no separate password or email to manage</span></li>
+      </ul>
+    </div>
+  </details>
+
+  <footer>Tally Up · revised scope · the spreadsheet is the backend now</footer>
+
+</div>
+</body>
+</html>

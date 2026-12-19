@@ -5,123 +5,131 @@ status: approved
 
 # Tally Up — Product Requirements
 
-A phone-first expense tracker across multiple personal and business bank accounts, in Naira and Dollar, for logging a transaction the instant it happens.
-Source: `scope.md > The Core Loop`, `scope.md > What "Working" Looks Like`.
+A phone-first expense tracker across multiple personal and business bank accounts, in Naira, Dollar, and Pound, backed by your own Google Sheet — for logging a transaction the instant it happens.
+Source: `scope.md > The Core Loop`, `scope.md > What "Working" Looks Like`, `scope.md > The Unique Kernel`.
 
 ## The Core Journey
 
-1. **First open, zero accounts.** You land on account setup. You enter one account's details — Bank Name, Account Type, Currency, Personal or Business, Starting Balance — and save it. You're asked "add another account?" and loop through the same form for each one, until you say no.
-2. **Setup complete.** You land on the Dashboard.
-3. **Every later visit.** You open Tally Up and land directly on the Dashboard — no setup repeated.
-4. **Dashboard.** You see your overall Naira and Dollar totals, then a Personal section and a Business section, each with its own Naira/Dollar subtotals and the accounts inside it. You can tap "Add Transaction," tap "Add Account," or tap any account row.
-5. **Logging a transaction.** You tap "Add Transaction," pick the account, then choose expense or inflow, confirm or change the date (defaults to today), add a short description, and enter the amount. You submit. The account's balance updates immediately and the entry appears at the top of that account's history. The dashboard totals reflect it too.
-6. **Viewing an account.** You tap an account row from the dashboard and land on that account's page: current balance at the top, full transaction history below, newest first.
-7. **Fixing a mistake.** You tap a transaction in the history and get Edit and Delete options. Editing updates the balance to match the corrected amount; deleting removes the entry and the balance recalculates.
+1. **First-ever sign-in.** You land on a sign-in screen and tap "Sign in with Google." Since Tally Up has never created a Sheet for you before, you're asked to pick (or create) the Google Drive folder it should live in. Tally Up creates a new Google Sheet there and tags it so it can find it again later.
+2. **First open, zero accounts.** You land on account setup. You enter one account's details — Bank Name, Account Type, Currency, Personal or Business, Starting Balance (or import history from a workbook instead) — and save it. You're asked "add another account?" and loop through the same form for each one, until you say no.
+3. **Setup complete.** You land on the Dashboard.
+4. **Every later sign-in, on any device.** You tap "Sign in with Google," Tally Up automatically finds the same Sheet it created before — no folder-picking, no new Sheet — and you land directly on the Dashboard with your real data.
+5. **Dashboard.** You see your overall Naira, Dollar, and Pound totals, then a Personal section and a Business section, each with its own currency subtotals and the accounts inside it. You can tap "Add Transaction," tap "Add Account," or tap any account row. A "Sign Out" option is also here.
+6. **Logging a transaction.** You tap "Add Transaction," pick the account, then choose expense or inflow, confirm or change the date (defaults to today), add a short description, and enter the amount. You submit. That transaction becomes a new row in your actual Google Sheet; the account's balance updates immediately and the entry appears at the top of that account's history. The dashboard totals reflect it too.
+7. **Viewing an account.** You tap an account row from the dashboard and land on that account's page: current balance at the top, full transaction history below, newest first.
+8. **Fixing a mistake.** You tap a transaction in the history and get Edit and Delete options. Editing updates the balance to match the corrected amount; deleting removes the entry and the balance recalculates.
 
 ## Screens and Layout
 
-- **Account Setup** — reached automatically on first open (zero accounts), and reachable any time afterward via "Add Account" on the Dashboard. One account per pass: Bank Name, Account Type, Currency, Personal/Business, Starting Balance, then "add another account?"
-- **Dashboard** — the home screen on every visit after setup. Overall Naira/Dollar totals at top, then a Personal section (its own ₦/$ subtotals + its accounts) and a Business section (its own ₦/$ subtotals + its accounts). "Add Transaction" and "Add Account" buttons.
-- **Account Detail** — reached by tapping an account row. Current balance at top, full transaction history below (newest first), with search and an expense/inflow filter, and multi-select delete.
+- **Sign In** — "Sign in with Google" button. Inline error on failure ("couldn't sign in, try again").
+- **Folder Picker** — shown only on a first-ever sign-in (no Sheet found yet). Google's own picker; choose or create the destination Drive folder.
+- **Account Setup** — reached automatically on first open (zero accounts), and reachable any time afterward via "Add Account" on the Dashboard. One account per pass: Bank Name, Account Type, Currency, Personal/Business, Starting Balance (or import), then "add another account?"
+- **Dashboard** — the home screen on every visit after setup. Overall currency totals at top, then Personal and Business sections, each with its own subtotals + accounts. "Add Transaction," "Add Account," and "Sign Out."
+- **Account Detail** — reached by tapping an account row. Current balance at top, full transaction history below (newest first), with search, an expense/inflow filter, and multi-select delete.
 - **Add/Edit Transaction** — reached via "Add Transaction" (pick account first) or by tapping an existing transaction (pre-filled, with Delete also available). Fields: expense/inflow, date, description, amount.
-- **Account Settings** — added during `5-build` final review, reachable from the Dashboard. Edit the signed-in user's Name, Surname, Email, and Password.
+- **Import Multiple Accounts** — a separate screen from the Dashboard for bringing in a whole workbook (one sheet per account) at once.
+
+Cut from the prior version: **Account Settings** — with Name, Email, and Password all now handled by Google Sign-In directly, there was nothing left for a settings screen to do.
 
 ## Look and Feel
 
-Minimal and clean, but colorful and playful — not sterile, not a bare spreadsheet.
-
-- **Palette** (learner-supplied): `#B8336A` (raspberry pink), `#F2AF29` (golden orange), `#70B77E` (sage green), `#05B2DC` (sky blue), `#37505C` (dark slate, for contrast/text).
-- **Typography** — playful and friendly, explicitly not a default system font (no Arial, no Times New Roman). `4-spec` picks the actual typeface.
-- **Icons** — playful style, not generic/boring. `4-spec` picks the actual icon set.
+Minimal and classy, with one signature accent — carried forward unchanged from the built app; see `spec.md > Look and Feel` for the full palette, typography, and icon direction. Not revisited in this round since it's unaffected by the backend change.
 
 ## Features and Behavior
 
-### User Profile
-- Name, Surname, and Email identify whoever is using the tracker. For this PoC there's exactly one user — the Auth account itself is still created directly in Supabase, not through a public registration form — but Name and Surname are collected in-app on first run (the welcome screen, before the first account is added), since the Supabase dashboard's own "Add user" flow has nowhere to enter them. Added during `5-build` final review once this gap became concrete: without it, a real new user's profile stayed permanently blank. If Name/Surname are already set on the `profiles` row by the time someone first signs in (e.g. filled in directly via the Supabase dashboard), the first-run screen skips asking for them — it only asks for whatever's still missing.
-- Email, Name, and Surname are also editable afterward from Account Settings (added during `5-build` final review), alongside changing the password.
-- Kept as its own piece of data, separate from bank accounts, so a future version could let more than one person set up their own profile without changing how bank accounts or transactions work.
+### Identity and Sign-In
+- Sign in with Google — there is no separate password; your Google account is your identity. Inline error on a failed sign-in attempt.
+- Your name, wherever Tally Up greets you, comes directly from your Google account's profile — nothing is collected or stored separately.
+- **First-ever sign-in only:** no Sheet exists yet, so you're asked to pick or create the Google Drive folder it should be saved in; Tally Up then creates a new Google Sheet there and tags it so it can recognize it as "the" Tally Up sheet later. Uses Google's per-file/per-folder access model — Tally Up only ever has permission to that one Sheet (and the one folder you picked it into), never your whole Drive.
+- **Every later sign-in, on any device:** Tally Up automatically finds that same tagged Sheet — no folder-picking, no new Sheet — straight to the Dashboard with your real data. This matches how the Supabase-backed version behaved (any device, same data), just without a database in between.
+- **Starting over with a new workbook:** not a button inside Tally Up for this POC. Revoke Tally Up's access to the Sheet via Google's own account/Drive permissions, then sign in again — since Tally Up can no longer find the old Sheet, it runs the first-ever flow again (pick a folder, create a fresh Sheet).
+- Sign Out is available directly on the Dashboard.
 
 ### Account Setup
 - Fields per account: Bank Name, Account Number (optional), Account Type (savings, current, domiciliary, utility card, or domiciliary card), Currency (Naira, Dollar, or Pound), Personal or Business, Starting Balance (optional, defaults to 0).
-- One account at a time, looping with "add another account?" until declined — so someone with 2 accounts isn't stuck filling out a form sized for 9.
+- One account at a time, looping with "add another account?" until declined.
 - Available on first open (forced, until at least one account exists) and afterward on demand via "Add Account" on the Dashboard.
-- **Account details can be edited after creation** — Bank Name, Account Number, Account Type, Currency, Personal/Business, and Starting Balance are all editable later, not just at setup.
-- Account Number was added during `5-build` final review: with same-bank, same-type accounts in play (e.g. two savings accounts at the same bank), bank name and type alone weren't always enough to tell accounts apart at a glance.
-- Pound was added as a third currency during `5-build` final review, for completeness alongside Naira and Dollar. Elsewhere in this document, "Naira and Dollar" describes the originally-approved two-currency scope and is left as written rather than rewritten throughout — Dashboard totals, section subtotals, and Account Setup all support all three currencies in the built app.
-- **Account Type decides which currencies are even selectable** — added during `5-build` final review. Savings, Current, and Utility Card are Naira-only accounts; Domiciliary and Domiciliary Card are Dollar/Pound-only accounts. Changing Account Type to one that doesn't support the currently-selected currency automatically switches the currency to a valid one for the new type, rather than leaving an invalid combination selected.
-- **Starting Balance and Currency each lock (disabled, with an explanatory hint) once the account has any transactions** — changing either afterward would silently throw off or reinterpret every balance already calculated from it. Currency's lock was added during `5-build` final review, flagged by a repository audit as a gap: Starting Balance already locked this way, but Currency didn't, so it could still be changed out from under existing transactions.
-- **Importing history from a spreadsheet** — added during `5-build` final review (`scope.md > Explicitly Cut`). On Add Account, instead of entering a Starting Balance by hand, you can download a fixed template, fill in past transactions and an opening balance, and upload it; the app parses it, shows a preview (found transactions, any skipped rows and why), and uses it to seed the new account. Reading an existing workbook exactly as-is (arbitrary columns/formatting) is still cut — this only reads the app's own template.
-- **Importing several accounts at once** — added post-submission, as its own "Import Multiple Accounts" screen from the Dashboard, separate from the single-account Add Account flow above (which is unchanged). One workbook, one sheet per account, reusing the same template; each sheet's tab name becomes that account's Bank Name. Since the template only ever carried transactions, not account details, you fill in Account Type, Currency, and Personal/Business per account on a review screen before anything is created — a sheet that fails to parse is flagged and skipped without blocking the rest.
+- Account details can be edited after creation — Bank Name, Account Number, Account Type, Currency, Personal/Business, and Starting Balance are all editable later.
+- Account Type decides which currencies are selectable (Savings/Current/Utility Card → Naira-only; Domiciliary/Domiciliary Card → Dollar/Pound-only). Changing Account Type to one that doesn't support the current currency auto-switches it.
+- **Starting Balance and Currency each lock (disabled, with an explanatory hint) once the account has any transactions** — changing either afterward would silently reinterpret every balance already calculated from it. This applies the same way whether transactions were entered by hand or brought in through an import — an imported account's currency locks as soon as the import completes, since that's the moment transactions exist.
+- **Importing history from a spreadsheet** — on Add Account, instead of entering a Starting Balance by hand, download a fixed template, fill in past transactions and an opening balance, and upload it; the app parses it, shows a preview, and uses it to seed the new account. Writes into the Google Sheet instead of Supabase, otherwise unchanged.
+- **Importing several accounts at once** — a separate "Import Multiple Accounts" screen. One workbook, one sheet per account, reusing the same template; before anything is created, a review screen shows one editable card per parsed sheet — Bank Name (pre-filled from the tab name), Account Number, Account Type, Currency, and Personal/Business — so each account's details (including currency) are set correctly as part of creating it, not changed afterward. Confirmed: the learner's real existing workbook (Date, Description, a signed Amount — negative for debit, positive for credit — running Balance) already matches the template's column shape, so bringing the real 9 accounts in is close to a direct upload.
 
 ### Dashboard
-- Overall totals: Total Naira and Total Dollar, summed across every account regardless of personal/business.
-- Personal section: Personal Naira subtotal, Personal Dollar subtotal, and the list of personal accounts.
-- Business section: Business Naira subtotal, Business Dollar subtotal, and the list of business accounts.
-- Each account row shows: account name, account type, currency, and current balance.
-- "Add Transaction" button and "Add Account" button, both always available.
+- Overall totals per currency (₦, $, £), summed across every account regardless of personal/business.
+- Personal section: its own per-currency subtotals, and the list of personal accounts.
+- Business section: its own per-currency subtotals, and the list of business accounts.
+- Each account row shows: account name, account type, account number (if set), currency, and current balance.
+- "Add Transaction," "Add Account," and "Sign Out," always available.
 
 ### Account Detail
-- Account type and account number (if set) shown just below the bank name, so it's always clear which account you're looking at.
+- Account type and account number (if set) shown just below the bank name.
 - Current balance at the top.
-- Full transaction history below, newest transaction first. Once a history passes 10 entries, it's paginated — 10 per page, numbered page buttons plus prev/next, and swipe left/right between pages — added during `5-build` final review so a long history doesn't mean endless scrolling.
-- Tapping a transaction opens Edit/Delete for it.
-- **Search and filter**, added during `5-build` final review: a search box matches against description and amount, and a type filter narrows to expenses-only or inflows-only; both apply on top of each other and the pagination above.
-- **Multi-select delete with undo**, added during `5-build` final review: a "Select" mode lets you tick several transactions and delete them together, with a short undo window afterward before the delete is final — covers the realistic case of cleaning up a batch of mis-entered rows, not just one at a time.
+- Full transaction history below, newest first, paginated 10 per page past that.
+- Tapping a transaction opens Edit/Delete.
+- Search (description or amount) and a type filter (expense/inflow), both on top of pagination.
+- Multi-select delete with a short undo window.
 
 ### Add / Edit / Delete Transaction
-- Add: pick the account (pre-selected if you tapped in from that account's page; shown with its account type to tell similarly-named accounts apart), choose expense or inflow, set the date (defaults to today, editable), enter a description, enter an amount, submit.
-- On submit: the account balance updates immediately, the entry appears at the top of that account's history, and Dashboard totals reflect it. You land back on that account's page, not the Dashboard.
-- Edit: same fields, pre-filled with the existing entry; saving recalculates the account balance to match the correction.
-- Delete: removes the entry from history; the account balance recalculates as if it never happened.
-
-### Export to Excel
-- A button, available at any time (not gated behind any flow), exports everything currently tracked into a real Excel workbook (.xlsx) — one sheet per account, matching the learner's existing Excel habit.
-- No longer deferred — pulled back into the PoC at the learner's request during `4-spec`.
-- Each sheet is named after the bank name and account type (e.g. "GT Current"), not the bank name alone — added during `5-build` final review once two same-bank accounts made the original naming ambiguous.
-- Each sheet leads with the account number (if set) and starting balance, then a running Balance column alongside each transaction — added during `5-build` final review so the exported sheet reads as a real ledger, not just a transaction list.
+- Add: pick the account (pre-selected if arriving from that account's page), choose expense or inflow, set the date (defaults to today, editable), enter a description, enter an amount, submit.
+- On submit: writes a new row into the Google Sheet; the account balance updates immediately, the entry appears at the top of history, dashboard totals reflect it. Lands back on that account's page.
+- Edit: same fields, pre-filled; saving recalculates the account balance.
+- Delete: removes the row; the balance recalculates as if it never happened.
 
 ## States and Boundaries
 
-- **First use** — zero accounts: Account Setup runs automatically, looping until the user declines to add another.
-- **Empty transaction history** — a freshly created account's history area reads "no transactions yet" instead of a blank space.
-- **Missing or zero amount** — submitting a transaction without an amount (or with 0) shows an inline error, "please enter an amount," and blocks submission until corrected.
-- **Normal use** — Dashboard totals (overall and per personal/business section) always equal the sum of each account's starting balance plus its logged transactions.
-- **Returning visit** — accounts, balances, and transaction history are exactly as left; setup does not repeat.
+- **First-ever sign-in** — no Sheet found yet: the folder-picker step runs before anything else.
+- **Google sign-in failure** — inline error, same convention as the old password-failure case.
+- **First use (within a Sheet)** — zero accounts: Account Setup runs automatically, looping until declined.
+- **Empty transaction history** — reads "no transactions yet" instead of a blank space.
+- **Missing or zero amount** — inline error, "please enter an amount," blocks submission.
+- **Normal use** — Dashboard totals always equal the sum of each account's starting balance plus its logged transactions.
+- **Returning visit, any device** — Tally Up auto-finds the same Sheet; accounts, balances, and history are exactly as left.
 
 ## Product Decisions
 
-- One account at a time during setup, looping — chosen so setup time scales with how many accounts someone actually has, instead of a fixed long form.
-- Totals broken out strictly by currency (Naira and Dollar shown separately, never combined) — combining them would require a conversion rate and misrepresent real balances.
-- Accounts grouped into Personal and Business sections with their own subtotals, rather than one flat list with tags — chosen specifically to avoid dashboard clutter.
-- Transaction history is newest-first.
-- Edit/delete reached by tapping the transaction (not a swipe gesture) — more discoverable and reliable to build for a phone-first PoC, and the learner named UX/intuitiveness as critical.
+- Use the Google account's own name for greetings — chosen over collecting a separate profile name, since Google already provides it and a second copy would just drift out of sync.
+- Tally Up creates the Sheet itself on first sign-in, rather than asking the learner to create one and point the app at it — simpler first run, and still satisfies "only this one file" access via Google's per-file permission model.
+- The destination folder is chosen once, via Google's own picker, not fixed or guessed — keeps the Sheet exactly where the learner wants it in their Drive.
+- The existing Sheet is auto-discovered on every later sign-in, on any device — chosen over device-local storage, so behavior matches the old Supabase-backed version where any device saw the same data.
+- Account Settings is cut entirely — with password, email, and name editing all gone (each is now Google's job), there was nothing left for it to do. Sign Out moved to live directly on the Dashboard.
+- "Start fresh with a new workbook" is handled via Google's own revoke-access settings rather than a new in-app screen — free, no build, for something expected to be rare.
+- Currency is set as part of creating an account (including per-account, during the multi-account import review) and locks once transactions exist — unchanged rule, now explicitly confirmed to also cover the import case.
 
 ## What We're Building
-- A user profile (Name, Surname, Email) identifying the person using the tracker — one profile for now; the Auth account is still created directly in Supabase, but Name/Surname are collected in-app on first run, and all three are editable afterward from Account Settings.
-- Account setup: looped one-at-a-time add-account flow with Bank Name, Account Type, Currency, Personal/Business, Starting Balance.
-- "Add Account" available any time from the Dashboard, not just on first run.
-- **Editing an existing account's details** (Bank Name, Account Type, Currency, Personal/Business, Starting Balance), not just transactions — with Starting Balance and Currency each locking once the account has real transactions.
-- **Importing history from a spreadsheet template** when adding a new account, instead of starting from a bare manually-entered balance.
-- Dashboard with overall + Personal + Business currency totals, grouped account lists, "Add Transaction" and "Add Account" buttons.
-- Account Detail page: balance + full transaction history, newest first, with search, a type filter, and multi-select delete with undo.
-- Add, edit, and delete a transaction, with the account balance always recalculating to match.
-- **Export everything tracked to an Excel workbook (.xlsx), one sheet per account (named by bank name + account type), with a running balance column, available at any time.**
+
+- Sign in with Google; first-ever sign-in also picks/creates a Drive folder and creates the Sheet there; every later sign-in auto-finds it.
+- Greeting and any displayed name pulled directly from the Google account — no separate profile screen or data.
+- Account setup: looped one-at-a-time add-account flow (Bank Name, Account Type, Currency, Personal/Business, Starting Balance or import).
+- "Add Account" available any time from the Dashboard.
+- Editing an existing account's details, with Starting Balance and Currency locking once real transactions exist.
+- Import via template on Add Account (single account), writing into the Sheet.
+- Import Multiple Accounts (one workbook, one sheet per account) with a per-account review screen (name, type, currency, personal/business) before anything is created.
+- Dashboard with overall + Personal + Business currency totals (₦, $, £), grouped account lists, Add Transaction / Add Account / Sign Out.
+- Account Detail: balance + full transaction history, search, type filter, multi-select delete with undo.
+- Add, edit, delete a transaction, with the account balance always recalculating.
 - Missing-amount validation and an empty-history state.
-- Playful, colorful visual direction per the supplied palette, with non-default typography and icons — revised during `5-build` final review toward a more minimal, classy treatment (see `spec.md > Look and Feel`).
+- Visual direction per `spec.md > Look and Feel` (minimal, one signature accent) — carried forward unchanged.
 
 ## Deferred From the POC
-- **Reading an existing workbook exactly as-is** (your real account sheets, unedited) — still deferred; their columns and date formatting aren't something the app controls. A fixed-template import was built instead during `5-build` final review (see `Account Setup` above) — new accounts no longer need a manually entered starting balance with no history behind it.
-- **Investments** — treasury bills, fixed deposits, stocks (`scope.md > Later`) — out of scope for this PoC entirely.
-- **Backup/alternate access beyond phone** (`scope.md > Later`) — may fall out naturally depending on platform, not a requirement now.
-- **Self-service profile setup** — an in-app registration screen so someone other than the learner could create their own profile and log in. The underlying data is already shaped to support multiple users later (see `spec.md > Decisions`); only the sign-up screen itself is deferred.
+
+- An in-app "start fresh with a new Sheet" button — handled via Google's own revoke-access settings instead, for now.
+- Reading an arbitrary existing workbook exactly as-is, in any column layout — still technically true (import only reads the app's own template shape); the learner's real workbook happens to already match that shape closely enough to bring in directly, but a differently-shaped workbook still wouldn't parse.
+- Investments, backup/alternate access beyond phone, self-service profile setup for other users — carried forward from `scope.md > Later`, out of scope for this POC.
 
 ## Possible Later Enhancements
-- Self-service sign-up so other people could use their own login, per the learner's "someday" interest in sharing this app.
+
+- An in-app "start fresh with a new workbook" action, if revoking access via Google's own settings turns out to be used often or feels too hidden.
+- Letting someone else use Tally Up with their own Google Sheet — naturally cheaper now, since each person's data already lives in their own Google account rather than a shared database.
 
 ## Non-Goals
-- No currency conversion or cross-currency combined totals — Naira and Dollar always stay separate.
+
+- No currency conversion or cross-currency combined totals — Naira, Dollar, and Pound always stay separate.
 - No multi-user accounts or sharing in this PoC.
-- No free-form import of an existing workbook as-is — only the app's own fixed template can be imported (see `Deferred From the POC`).
+- No general-purpose import of arbitrary spreadsheet formats — only the app's own template shape is read (it happens to already match the learner's real workbook).
+- No Supabase, and no custom password/email management of any kind — identity is entirely Google's.
+- No Export to Excel feature and no separate backup feature — the live data already lives in a real Google Sheet, and Google's own Version History covers backup.
 
 ## Open Questions
-- ~~Whether an account's own details can be edited after creation~~ — resolved during `4-spec`: yes, editable.
+
+None outstanding — resolved during this revision.

@@ -3,45 +3,45 @@ doc: scope
 status: approved
 ---
 
-# [Project Name — not yet decided]
+# Tally Up
 
-A phone-first expense tracker across all your personal and business bank accounts, so you can log a transaction the instant it happens and always know your real balances.
+A phone-first face over your own Google Sheet — so logging a transaction updates the real spreadsheet you already trust, instantly, both ways.
 
 ## The Unique Kernel
-A tracker that's actually *yours*: fast enough to use from your phone with zero friction, handles multiple accounts and multiple currencies (Naira and Dollar) without feeling clunky, and never locks your data in — you can get it out as a real Excel workbook whenever you want. That's what Mint and other wallet apps never got right for you.
+Not a database wearing a nice UI — the spreadsheet *is* the backend. Tally Up reads and writes live to your own Google Sheet, so the data never leaves your control: you can always just open Sheets directly and see exactly what's there, the same file, no export, no sync lag. That's the thing Mint got wrong, and the thing the first version of Tally Up got wrong too — even though you built it, it felt "out of my control" because the real data lived somewhere else (Supabase), with the spreadsheet only ever a one-way export out of it.
 
 ## Who It's For
-You — tracking 7 personal and 2 business bank accounts (with room to add more), in more than one currency. Today you do this in an Excel workbook with a sheet per account, but you can only update it at a computer, so missed days pile into a backlog you dread catching up on.
+You — same as before: 7 personal and 2 business bank accounts, more than one currency. You built a full version of this already and stopped using it after about two months, even with a phone shortcut set up, because the data wasn't really yours — it lived in a database you couldn't see or touch directly. You're still attached to the spreadsheet itself and want it to stay the thing you can open, trust, and hand-edit if you ever need to.
 
 ## The Core Loop
-You pull out your phone, open the tracker, pick an account, choose expense or inflow, enter the amount and a short description (milk, groceries, skating fees), and submit. The date defaults to today but you can change it. The account balance updates immediately, and the new entry shows up in that account's transaction history. You come back because entering a transaction takes seconds — no more backlog.
+Open Tally Up, pick an account, choose expense or inflow, enter the amount and a short description, submit. That transaction is now a real row in your actual Google Sheet — the same file you could open directly in the Sheets app on your phone right now and see it sitting there. The balance updates instantly either way you look at it.
 
 ## Why This Matters to the Learner
-Keeping your tracked totals matching what's actually in your banking app gives you real satisfaction — and when they don't match, it's genuinely uncomfortable. This tracker exists to make that match effortless instead of a chore you fall behind on.
+In your words: "I think it was mainly the data ownership." Even though you built Tally Up yourself, it felt out of your control because the spreadsheet was never the real source of truth. This version fixes that at the root instead of adding more UI around the same problem.
 
 ## What "Working" Looks Like
-You open the app and see a dashboard: total balance in Naira at the top, total in Dollar beside it, and below that every account's balance, with personal and business accounts visually distinguished. You tap into an account, see its current balance at the top, enter a new transaction (account is already selected, pick expense or inflow, date, description, amount), and watch the balance update instantly with the new entry appearing in the transaction history alongside previous ones. That's the "it just works" moment — your check-the-math habit finally has a home that keeps up with you.
+You log an expense in Tally Up, then open Google Sheets on your phone (or anywhere) and see that exact row already there. That's the proof — not a export button, not a sync status message, just the same data, live, in the file that's actually yours.
 
 ## The POC Boundary
-- Add and manage multiple accounts (starting with your 9, extensible), each tagged personal or business, with an optional starting balance at creation (defaults to zero) — stands in for historical data since import is a "later" item
-- Dashboard: total balance per currency (Naira, Dollar) at a glance, plus each account's balance, with personal/business visually distinguished
-- Enter a transaction: select account, choose expense or inflow (no minus-sign math), date (defaults to today, editable), description, amount
-- Per-account view: current balance at top, updates instantly on entry, full transaction history
-- Fast, low-friction, phone-first
+- Google Sheets as the live backend: Tally Up reads and writes directly to one Google Sheet (a real file in your own Drive), one tab per account, mirroring the structure you already use
+- Sign in with Google — replaces the old separate login entirely; access to the app is access to your own Google account
+- Add accounts — creates a new tab in the Sheet, same as before
+- Import via template — download a template, fill it in, upload; transactions append into that account's tab (new or existing). Same capability you already have, now writing into the Google Sheet instead of Supabase. Confirmed: your real workbook's columns (Date, Description, signed Amount — negative for debit, positive for credit — running Balance) already match this shape, so bringing your real 9 accounts in is close to a direct upload, not a reformat into something different. Used both to bring your real existing accounts in at the start and for any bulk add later
+- Multi-account (personal/business) and multi-currency (Naira, Dollar, Pound) dashboard — same real need as before, now reading live off the Sheet
+- Log a transaction: account, expense/inflow, date, description, amount — writes directly to that account's tab as a new row
+- Per-account view: current balance and transaction history, read directly from the Sheet
+- Fast, phone-first, low friction
 
 ## Later
-- Export tracker data to an Excel workbook, with a separate sheet per account showing its transactions — direct answer to not wanting to be locked into an app
-- Free-form import of an existing workbook as-is (your real 9-account sheets, unedited) — a fixed-template import was built instead (`5-build` final review): download a template, fill it in, import on Add Account. Reading your actual workbooks directly is harder, since their columns and date formatting aren't something the app controls, and is deferred
+- Letting someone else use Tally Up with their own Google Sheet — naturally cheaper now than the old self-service sign-up idea, since each person's data already lives in their own Google account rather than a shared database; still not needed for this POC
+- Optimizing the logging flow itself (fewer taps/screens) — real feedback, but secondary: the root cause was ownership, not step count
 - Investments: treasury bills, fixed deposits, stocks
-- Backup/alternate access beyond phone (may fall out naturally if this is a web app)
-- Automated monthly export emailed as a backup, on the last day of each month — raised during `5-build` final review, deferred because it needs real backend infrastructure this static-site-plus-Supabase architecture doesn't have today (a scheduled server-side function, e.g. Supabase Edge Function + `pg_cron`, plus a separate email-sending service like Resend, since Supabase's built-in email only covers auth messages, not arbitrary attachments)
-- A consolidated navigation menu — Sign Out, Export to Excel, and Edit Account currently live as separate direct controls rather than one menu; raised during `5-build` final review, deferred rather than built then
-- Archive an account instead of deleting it — keeps its history, hides it from the dashboard; raised when discussing long-term history, deferred
-- Recently deleted list — deleted transactions kept for 30 days before permanent removal; raised with multi-select delete. A short few-second undo window right after a multi-select delete was built instead (`5-build` final review); a longer-lived 30-day recovery list is still cut.
-- Reconcile against the bank — enter the balance shown in the banking app and see the difference; raised as a high-value check aligned with the app's purpose, deferred
-- Monthly summary — total in, total out, and net per account per month; raised when discussing long-term history, deferred
-- Categories or tags — structured labels (e.g. groceries) instead of free-text descriptions, enabling spending summaries; raised, deferred as a larger change
-- Self-service sign-up so other people can create their own login — raised during `5-build` final review, deferred because a public sign-up page adds risk (anyone can create accounts against the project) and there is only one user today. When built: email confirmation on, sign-up collects first name, surname, and email (the profile row is created from it), and an invite or allow-list option to limit who can register
+- Archive an account instead of deleting it
+- Reconcile against the bank — enter the balance your banking app shows and see the difference
+- Monthly summary — total in, total out, net per account per month
+- Categories or tags for spending summaries
 
 ## Explicitly Cut
-- Nothing cut — this PoC is already a tight boundary around the dashboard + multi-account transaction log.
+- Export to Excel — redundant now; the live data already lives in a real Google Sheet, so there's nothing to export out of anything
+- A separate backup feature — Google Sheets' own built-in version history (File → Version History, in your own Drive) already covers this; nothing to build
+- Supabase as the data store, plus its own sign-up/sign-in and account settings (password, email changes) — replaced entirely by Google Sheets + signing in with Google; there's no separate password or email to manage anymore
