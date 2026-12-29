@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="theme-color" content="#B8336A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tally Up" />
+  <title>Set Up Your Sheet — Tally Up</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://apis.google.com/js/api.js"></script>
+</head>
+<body>
+  <div class="card">
+    <h1>One-time setup</h1>
+    <p class="welcome-desc">Tally Up needs a Google Sheet of its own. Choose (or create) the Drive folder it should live in — this only happens once, ever.</p>
+    <div id="status"><div class="spinner"></div></div>
+    <button type="button" id="choose-folder" hidden>Choose a folder</button>
+    <p class="error" id="error"></p>
+  </div>
+  <script type="module" src="js/first-setup.js"></script>
+</body>
+</html>

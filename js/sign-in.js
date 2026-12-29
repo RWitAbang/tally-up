@@ -1,23 +1,20 @@
-import { supabase } from './supabase-client.js';
-import { attachPasswordToggle } from './password-field.js';
+import { requestToken, findTaggedSheet } from './google-auth.js';
 
-const form = document.getElementById('sign-in-form');
+const button = document.getElementById('google-sign-in');
 const errorEl = document.getElementById('error');
-attachPasswordToggle(document.getElementById('password'));
 
-form.addEventListener('submit', async (event) => {
-  event.preventDefault();
+button.addEventListener('click', async () => {
   errorEl.textContent = '';
+  button.disabled = true;
+  button.textContent = 'Signing in…';
 
-  const email = form.email.value;
-  const password = form.password.value;
-
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-
-  if (error) {
-    errorEl.textContent = 'incorrect email or password';
-    return;
+  try {
+    const token = await requestToken({ interactive: true });
+    const sheetId = await findTaggedSheet(token);
+    window.location.href = sheetId ? 'index.html' : 'first-setup.html';
+  } catch {
+    errorEl.textContent = "couldn't sign in, try again";
+    button.disabled = false;
+    button.textContent = 'Sign in with Google';
   }
-
-  window.location.href = 'index.html';
 });

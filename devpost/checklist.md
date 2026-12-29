@@ -9,7 +9,7 @@ Build mode: learn
 
 ## Slices
 
-- [ ] **1. Prove the foundation: sign in with Google, create your Sheet, prove the connection**
+- [x] **1. Prove the foundation: sign in with Google, create your Sheet, prove the connection**
   Becomes usable: You can open the app (locally and once deployed to GitHub Pages), sign in with your Google account, pick a destination folder, and see proof that a dummy row — with a real Sheets formula — was written into a brand-new Google Sheet and read back correctly. Reloading the page doesn't ask you to sign in again.
   Why now: Google Identity Services, the Sheets API, the Drive API, and the Picker widget are all unfamiliar, and everything else gets built on top of them. The spec's own plan is to prove this chain with a throwaway test before any real screen depends on it — bad news here is cheap; bad news three slices in is not. This also covers bootstrapping: removing the old Supabase client files, setting up the Google Cloud project (OAuth Client ID, API key, Sheets/Drive APIs enabled), and switching deployment from Netlify to GitHub Pages.
   PRD ref: n/a (infrastructure step named directly in `spec.md > Decisions and Open Issues`, the "one genuine uncertainty" paragraph)
@@ -95,4 +95,6 @@ Build mode: learn
 - [ ] `devpost/app-map.html` generated from finished code, checked, and shown, including a project-grounded practice to reuse
 
 ## Revisions
+
+- **Slice 1:** The spec assumed a fully silent, automatic token refresh on every page load (`requestAccessToken({prompt: ''})` with no user action). Live testing showed Google's library blocks that call unless it runs in direct response to a click — it cannot run invisibly on page load, full stop. Fix: cache the access token itself in `sessionStorage` with its expiry. Within one browser tab, navigation stays fully invisible; a new tab or an expired token (~1hr) shows one "Continue to Tally Up" tap before continuing. Discussed with the learner and agreed before building. See `spec.md > Google Auth & Sheet Locator > Revised: Staying Signed In`.
 
