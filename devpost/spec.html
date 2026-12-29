@@ -131,8 +131,8 @@
   </div>
 
   <div class="risk">
-    <div class="label">⚠ The one genuine uncertainty</div>
-    <p style="margin:0.5rem 0 0;">Never built with Google's Identity Services, Sheets API, Drive API, or Picker before. Unverified: whether the narrow <code>drive.file</code> permission is enough for every call this spec needs, and whether silently re-asking for a token on each page load really feels "still signed in." <strong>Plan:</strong> the very first build step is a throwaway test — sign in, pick a folder, create a test Sheet, write a formula, read it back, reload, confirm no visible prompt reappears.</p>
+    <div class="label">⚠ The one genuine uncertainty — resolved</div>
+    <p style="margin:0.5rem 0 0;">The Slice 1 throwaway test passed: <code>drive.file</code> alone is enough for every call this spec needs. But it also found that Google's library <strong>blocks</strong> a token request unless it runs in direct response to a click — fully silent, automatic re-auth on page load isn't possible. Fix: cache the token itself (with its expiry) in <code>sessionStorage</code>. Within one browser tab, navigation stays invisible; a new tab or an expired token (~1hr) shows one "Continue to Tally Up" tap first.</p>
   </div>
 
   <div class="section-label">Data Model — tap to expand</div>
@@ -169,9 +169,9 @@
     <summary><span class="dot"></span> Google Auth &amp; Sheet Locator <span class="arrow">▸</span></summary>
     <div class="panel">
       <ul>
-        <li>Requests a fresh token silently on every page load; redirects to Sign In if that fails</li>
+        <li>Reuses this tab's cached token if still valid (fully invisible); otherwise shows a one-tap "Continue to Tally Up" prompt — see the resolved uncertainty above</li>
         <li>Caches the found spreadsheet ID in <code>sessionStorage</code> (this browser tab only) to avoid repeat Drive searches</li>
-        <li>Sign Out revokes the token and clears the cache</li>
+        <li>Sign Out revokes the token and clears both caches</li>
       </ul>
     </div>
   </details>
