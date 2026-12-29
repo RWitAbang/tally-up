@@ -10,8 +10,10 @@ export const GOOGLE_CLIENT_ID = '960902271595-b8c5id7cdmddnu0tbcdkuu9gdeogdivc.a
 export const GOOGLE_PICKER_API_KEY = 'AIzaSyC4InLHRsw8Vz0ffUcs5HbUv5AkDB5hGTw';
 
 // Tally Up's own scope: only files it creates or the user explicitly picks —
-// never the whole Drive.
-export const GOOGLE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+// never the whole Drive. `userinfo.profile` is just the name/picture Google
+// already shows you everywhere — used only for the dashboard greeting.
+export const GOOGLE_SCOPE =
+  'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.profile';
 
 // Marks the one Sheet Tally Up creates, so it can find it again later without
 // remembering anything on the device itself.

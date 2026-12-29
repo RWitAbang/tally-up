@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <div class="card wide">
@@ -23,19 +24,13 @@
         <p class="account-meta" id="greeting">Dashboard</p>
       </div>
       <div class="header-actions">
-        <button id="account-settings" class="sign-out-link">Account Settings</button>
         <button id="sign-out" class="sign-out-link">Sign Out</button>
       </div>
     </div>
     <div id="status"><div class="spinner"></div></div>
     <div id="dashboard-content" hidden>
-      <div id="totals"></div>
-      <button id="add-transaction">Add Transaction</button>
       <button id="add-account" class="secondary">Add Account</button>
-      <button id="import-accounts" class="secondary">Import Multiple Accounts</button>
-      <button id="export" class="secondary">Export to Excel</button>
-      <p class="error" id="export-status"></p>
-      <div id="sections"></div>
+      <div id="accounts-list"></div>
     </div>
   </div>
   <script type="module" src="js/dashboard.js"></script>

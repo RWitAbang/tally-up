@@ -127,6 +127,15 @@ function driveHeaders(token) {
   return { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
 }
 
+// Your name, straight from your Google account — nothing stored separately.
+export async function getUserProfile(token) {
+  const res = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) return null;
+  return res.json(); // { name, given_name, family_name, picture, ... }
+}
+
 // Searches for the Sheet Tally Up tagged before. Returns its id, or null if
 // none exists yet (first-ever sign-in).
 export async function findTaggedSheet(token) {

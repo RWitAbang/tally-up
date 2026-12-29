@@ -19,7 +19,7 @@ Build mode: learn
   Learner check: On your phone, open the app, sign in with Google, pick a folder, and see the proof message appear — then open that same Google Sheet directly in the Sheets app and see the row sitting there.
   Commit: `Replace Supabase with Google Sign-In + Sheets/Drive APIs; prove the connection end to end`
 
-- [ ] **2. Add your real accounts and see them listed**
+- [x] **2. Add your real accounts and see them listed**
   Becomes usable: Real routing (no session → sign in; no Sheet yet → first setup; signed in with zero accounts → account setup; accounts exist → dashboard), and you can add accounts one at a time and see them listed.
   Why now: Multi-account, multi-currency handling is the unique kernel — it needs to exist before any transaction can reference an account, and this is the first point where "your data, in your own Sheet" becomes actually provable rather than just a dummy row.
   PRD ref: `prd.md > Account Setup`, `prd.md > Screens and Layout > Account Setup`, `prd.md > Every later sign-in, on any device`

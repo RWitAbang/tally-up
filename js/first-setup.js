@@ -46,12 +46,18 @@ chooseButton.addEventListener('click', async () => {
     statusEl.innerHTML = '<div class="spinner"></div>';
 
     const spreadsheetId = await driveCreateSheet({ token, name: 'Tally Up', folderId });
-    await sheetsBatchUpdate(spreadsheetId, [{ addSheet: { properties: { title: META_SHEET_TITLE } } }], token);
+    // A brand-new Sheet always comes with one default, empty tab (sheetId 0)
+    // — replace it with the real metadata tab instead of leaving it behind.
+    await sheetsBatchUpdate(
+      spreadsheetId,
+      [{ addSheet: { properties: { title: META_SHEET_TITLE } } }, { deleteSheet: { sheetId: 0 } }],
+      token
+    );
     await sheetsValuesUpdate(spreadsheetId, `'${META_SHEET_TITLE}'!A1:F1`, [META_HEADER], token);
 
     cacheSheetId(spreadsheetId);
 
-    window.location.href = 'index.html';
+    window.location.href = 'setup.html';
   } catch (err) {
     if (err.message !== 'cancelled') {
       errorEl.textContent = "couldn't set up your Sheet, try again";

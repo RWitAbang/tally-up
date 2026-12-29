@@ -31,6 +31,16 @@ export async function driveCreateSheet({ token, name, folderId }) {
   return data.id; // this is also the spreadsheetId for the Sheets API
 }
 
+// Used to check for tab-name collisions before creating a new account tab.
+export async function sheetsGetTabTitles(spreadsheetId, token) {
+  const res = await fetch(
+    `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?fields=sheets.properties.title`,
+    { headers: headers(token) }
+  );
+  const data = await handle(res, 'Sheets get');
+  return new Set((data.sheets || []).map((s) => s.properties.title));
+}
+
 export async function sheetsBatchUpdate(spreadsheetId, requests, token) {
   const res = await fetch(
     `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}:batchUpdate`,
@@ -58,19 +68,22 @@ export async function sheetsValuesBatchGet(spreadsheetId, ranges, token) {
   return data.valueRanges || [];
 }
 
-// valueInputOption=USER_ENTERED so a string like "=B1*2" is evaluated as a
-// real formula, not stored as literal text.
-export async function sheetsValuesAppend(spreadsheetId, range, values, token) {
+// valueInputOption defaults to USER_ENTERED so a string like "=B1*2" is
+// evaluated as a real formula. Pass 'RAW' for rows with no formulas (account
+// metadata, opening balances) so Sheets doesn't "helpfully" reinterpret a
+// leading-zero account number as a number, or a date string into its own
+// date type.
+export async function sheetsValuesAppend(spreadsheetId, range, values, token, valueInputOption = 'USER_ENTERED') {
   const res = await fetch(
-    `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${encodeURIComponent(range)}:append?valueInputOption=USER_ENTERED`,
+    `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${encodeURIComponent(range)}:append?valueInputOption=${valueInputOption}`,
     { method: 'POST', headers: headers(token), body: JSON.stringify({ values }) }
   );
   return handle(res, 'Sheets values.append');
 }
 
-export async function sheetsValuesUpdate(spreadsheetId, range, values, token) {
+export async function sheetsValuesUpdate(spreadsheetId, range, values, token, valueInputOption = 'USER_ENTERED') {
   const res = await fetch(
-    `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${encodeURIComponent(range)}?valueInputOption=USER_ENTERED`,
+    `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${encodeURIComponent(range)}?valueInputOption=${valueInputOption}`,
     { method: 'PUT', headers: headers(token), body: JSON.stringify({ values }) }
   );
   return handle(res, 'Sheets values.update');

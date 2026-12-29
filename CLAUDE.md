@@ -1,0 +1,1 @@
+- Explain each step of Google setup before doing it, since the user is learning these APIs.
