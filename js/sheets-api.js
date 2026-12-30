@@ -58,10 +58,13 @@ export async function sheetsValuesGet(spreadsheetId, range, token) {
   return data.values || [];
 }
 
-export async function sheetsValuesBatchGet(spreadsheetId, ranges, token) {
+// valueRenderOption 'UNFORMATTED_VALUE' returns real numbers (e.g. a formula
+// cell's computed result as a JS number) instead of a display string that
+// might contain thousands-separator commas.
+export async function sheetsValuesBatchGet(spreadsheetId, ranges, token, valueRenderOption = 'FORMATTED_VALUE') {
   const q = ranges.map((r) => `ranges=${encodeURIComponent(r)}`).join('&');
   const res = await fetch(
-    `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values:batchGet?${q}`,
+    `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values:batchGet?${q}&valueRenderOption=${valueRenderOption}`,
     { headers: headers(token) }
   );
   const data = await handle(res, 'Sheets values.batchGet');

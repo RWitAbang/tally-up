@@ -29,7 +29,7 @@ Build mode: learn
   Learner check: Add your real bank accounts on your phone, one at a time, and watch them appear both in the app's list and as new tabs in your actual Google Sheet.
   Commit: `Add account setup flow writing to Google Sheets, with basic dashboard listing`
 
-- [ ] **3. See your real totals at a glance**
+- [x] **3. See your real totals at a glance**
   Becomes usable: The actual "at a glance" dashboard — overall totals plus Personal and Business sections, each broken out by currency.
   Why now: This is the screen you'll look at most, and it's the direct descendant of the one thing the old version never got right for you.
   PRD ref: `prd.md > Dashboard`
