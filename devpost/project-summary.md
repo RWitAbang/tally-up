@@ -54,3 +54,5 @@ Some things came up while planning this rebuild and were written down rather tha
 - **Build log:** `devpost/checklist.md` — every slice and every round of review, in the order it happened
 - **Planning docs:** `devpost/scope.md`, `devpost/prd.md`, `devpost/spec.md`
 - **How it works, visually:** `devpost/workflow.md` (architecture and sign-in are current; the day-to-day loop still describes the old build until the remaining slices land)
+- **Google Cloud setup, explained simply:** `devpost/google-cloud-explained.md`
+- **How to actually use this version:** `devpost/how-to-use-tally-up-v2.md`
