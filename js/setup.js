@@ -226,7 +226,6 @@ if (token) {
       if (editingTabName) {
         pageTitle.textContent = 'Edit Account';
         saveButton.textContent = 'Save Changes';
-        cancelButton.hidden = false;
         importQuestionEl.hidden = true;
         importSectionEl.hidden = true;
         accountFieldsEl.hidden = false;
@@ -266,8 +265,6 @@ if (token) {
         if (isFirstAccount) {
           pageTitle.textContent = 'Welcome to Tally Up';
           welcomeDescEl.hidden = false;
-        } else {
-          cancelButton.hidden = false;
         }
       }
 
