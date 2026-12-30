@@ -204,6 +204,8 @@ label {
 
 input, select {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   padding: 10px 12px;
   margin-top: 6px;
   border: 2px solid #e5ded5;
@@ -212,6 +214,13 @@ input, select {
   font-size: 1rem;
   color: var(--slate);
   background: white;
+}
+
+/* iOS Safari's native date control can otherwise refuse to shrink below its
+   own intrinsic width, pushing it past the card's edge on a narrow phone. */
+input[type='date'] {
+  min-width: 0;
+  max-width: 100%;
 }
 
 select,
