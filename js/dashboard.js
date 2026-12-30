@@ -13,8 +13,9 @@ function emptyTotals() {
 }
 
 function renderAccountRow(account) {
-  const row = document.createElement('div');
+  const row = document.createElement('a');
   row.className = 'account-row';
+  row.href = `account.html?account=${encodeURIComponent(account.tabName)}`;
   row.innerHTML = `
     <div class="account-row-main">
       <span class="account-row-name">${account.bankName}</span>
