@@ -51,6 +51,7 @@
           <option value="USD">Dollar ($)</option>
           <option value="GBP">Pound (£)</option>
         </select>
+        <p class="hint" id="currency-lock-hint" hidden>This account already has transactions, so its currency can't be changed.</p>
 
         <label for="category">Personal or Business</label>
         <select id="category" name="category">
@@ -64,6 +65,7 @@
           <input type="text" inputmode="decimal" id="starting_balance" name="starting_balance" placeholder="0.00" />
         </div>
         <p class="error" id="balance-error"></p>
+        <p class="hint" id="balance-lock-hint" hidden>This account already has transactions, so its starting balance can't be changed.</p>
 
         <button type="submit" id="save-button">Save Account</button>
         <p class="error" id="error"></p>

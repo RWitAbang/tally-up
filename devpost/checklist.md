@@ -59,7 +59,7 @@ Build mode: learn
   Learner check: Tap a transaction you logged, change its amount, save, and confirm the balance is right — then select a couple of test transactions, delete them, try Undo once, then let a real delete go through and open the Sheet directly to confirm nothing broke below it.
   Commit: `Add transaction editing and structural deletion`
 
-- [ ] **6. Fix a mistake in an account's own details**
+- [x] **6. Fix a mistake in an account's own details**
   Becomes usable: Correcting a mistyped bank name, currency, category, or starting balance after an account already exists.
   Why now: The smaller, lower-risk half of "editable after creation," built once the transaction edit/delete pattern already exists to reuse — and it's the first place a Bank Name edit needs to actually rename the underlying Sheet tab.
   PRD ref: `prd.md > Account Setup`

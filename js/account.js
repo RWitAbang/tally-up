@@ -50,6 +50,10 @@ if (token) {
       window.location.href = 'dashboard.html';
     });
 
+    document.getElementById('edit-account').addEventListener('click', () => {
+      window.location.href = `setup.html?account=${encodeURIComponent(tabName)}`;
+    });
+
     if (!tabName) {
       statusEl.textContent = "couldn't load — try again";
     } else {

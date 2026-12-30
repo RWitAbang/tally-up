@@ -5,6 +5,7 @@ import {
   sheetsValuesAppend,
   sheetsBatchUpdate,
   sheetsGetTabTitles,
+  sheetsGetSheetId,
 } from './sheets-api.js';
 import { formatAmount, parseAmount, attachLiveAmountFormatting, currencySymbol } from './currency.js';
 import { allowedCurrenciesForType, restrictCurrencyOptions } from './account-currency-rules.js';
@@ -27,6 +28,9 @@ if (token) {
   } else {
     document.getElementById('sign-out').addEventListener('click', signOut);
 
+    const params = new URLSearchParams(window.location.search);
+    const editingTabName = params.get('account');
+
     const statusEl = document.getElementById('status');
     const form = document.getElementById('setup-form');
     const formSection = document.getElementById('form-section');
@@ -34,6 +38,8 @@ if (token) {
     const errorEl = document.getElementById('error');
     const balanceInput = document.getElementById('starting_balance');
     const balanceErrorEl = document.getElementById('balance-error');
+    const balanceLockHintEl = document.getElementById('balance-lock-hint');
+    const currencyLockHintEl = document.getElementById('currency-lock-hint');
     const pageTitle = document.getElementById('page-title');
     const welcomeDescEl = document.getElementById('welcome-desc');
     const saveButton = document.getElementById('save-button');
@@ -82,17 +88,59 @@ if (token) {
       }
     });
 
-    const existingRows = await sheetsValuesGet(spreadsheetId, `'${META_SHEET_TITLE}'!A2:A`, token);
-    const isFirstAccount = existingRows.length === 0;
-    if (isFirstAccount) {
-      pageTitle.textContent = 'Welcome to Tally Up';
-      welcomeDescEl.hidden = false;
-    } else {
-      cancelButton.hidden = false;
-    }
+    let metaRow = null; // sheet row number of this account in _Tally Accounts, edit mode only
+    let originalBankName = '';
+    let originalAccountType = '';
 
-    statusEl.textContent = '';
-    formSection.hidden = false;
+    try {
+      if (editingTabName) {
+        pageTitle.textContent = 'Edit Account';
+        saveButton.textContent = 'Save Changes';
+        cancelButton.hidden = false;
+
+        const metaRows = await sheetsValuesGet(spreadsheetId, `'${META_SHEET_TITLE}'!A2:F`, token);
+        const index = metaRows.findIndex(([tabName]) => tabName === editingTabName);
+        if (index === -1) throw new Error('account not found');
+        metaRow = index + 2;
+
+        const [, bankName, accountNumber, accountType, currency, category] = metaRows[index];
+        originalBankName = bankName;
+        originalAccountType = accountType;
+        form.bank_name.value = bankName;
+        form.account_number.value = accountNumber || '';
+        form.account_type.value = accountType;
+        restrictCurrencyOptions(currencySelect, accountType);
+        form.currency.value = currency;
+        form.category.value = category;
+        balanceSymbolEl.textContent = currencySymbol(currency);
+
+        const [openingRow] = await sheetsValuesGet(spreadsheetId, `'${editingTabName}'!A2:D2`, token);
+        balanceInput.value = formatAmount(Number(openingRow[3]));
+
+        const laterRows = await sheetsValuesGet(spreadsheetId, `'${editingTabName}'!A3:A`, token);
+        if (laterRows.length > 0) {
+          balanceInput.disabled = true;
+          balanceLockHintEl.hidden = false;
+          currencySelect.disabled = true;
+          currencyLockHintEl.hidden = false;
+          accountTypeSelect.disabled = true; // changing type could force an incompatible currency switch
+        }
+      } else {
+        const existingRows = await sheetsValuesGet(spreadsheetId, `'${META_SHEET_TITLE}'!A2:A`, token);
+        const isFirstAccount = existingRows.length === 0;
+        if (isFirstAccount) {
+          pageTitle.textContent = 'Welcome to Tally Up';
+          welcomeDescEl.hidden = false;
+        } else {
+          cancelButton.hidden = false;
+        }
+      }
+
+      statusEl.textContent = '';
+      formSection.hidden = false;
+    } catch {
+      statusEl.textContent = "couldn't load — try again";
+    }
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -124,6 +172,40 @@ if (token) {
       saveButton.textContent = 'Saving…';
 
       try {
+        if (editingTabName) {
+          let tabName = editingTabName;
+
+          if (bankName !== originalBankName || accountType !== originalAccountType) {
+            const existingTitles = await sheetsGetTabTitles(spreadsheetId, token);
+            existingTitles.delete(editingTabName);
+            tabName = uniqueTabName(bankName, accountType, existingTitles);
+
+            if (tabName !== editingTabName) {
+              const sheetId = await sheetsGetSheetId(spreadsheetId, editingTabName, token);
+              await sheetsBatchUpdate(
+                spreadsheetId,
+                [{ updateSheetProperties: { properties: { sheetId, title: tabName }, fields: 'title' } }],
+                token
+              );
+            }
+          }
+
+          await sheetsValuesUpdate(
+            spreadsheetId,
+            `'${META_SHEET_TITLE}'!A${metaRow}:F${metaRow}`,
+            [[tabName, bankName, accountNumber, accountType, currency, category]],
+            token,
+            'RAW'
+          );
+
+          if (!balanceInput.disabled) {
+            await sheetsValuesUpdate(spreadsheetId, `'${tabName}'!D2`, [[startingBalance]], token, 'RAW');
+          }
+
+          window.location.href = 'dashboard.html';
+          return;
+        }
+
         const existingTitles = await sheetsGetTabTitles(spreadsheetId, token);
         const tabName = uniqueTabName(bankName, accountType, existingTitles);
 
@@ -155,7 +237,7 @@ if (token) {
       } catch {
         errorEl.textContent = "couldn't save — try again";
         saveButton.disabled = false;
-        saveButton.textContent = 'Save Account';
+        saveButton.textContent = editingTabName ? 'Save Changes' : 'Save Account';
       }
     });
 
