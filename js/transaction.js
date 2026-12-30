@@ -39,7 +39,14 @@ if (token) {
     }
 
     try {
-      const metaRows = await sheetsValuesGet(spreadsheetId, `'${META_SHEET_TITLE}'!A2:F`, token);
+      if (editingRow && !preselectedAccount) throw new Error('missing account for edit');
+
+      const [metaRows, existingRows] = await Promise.all([
+        sheetsValuesGet(spreadsheetId, `'${META_SHEET_TITLE}'!A2:F`, token),
+        editingRow
+          ? sheetsValuesGet(spreadsheetId, `'${preselectedAccount}'!A${editingRow}:C${editingRow}`, token)
+          : Promise.resolve(null),
+      ]);
       const currencyByTab = new Map(metaRows.map(([tabName, , , , currency]) => [tabName, currency]));
 
       function updateAmountSymbol() {
@@ -70,13 +77,7 @@ if (token) {
       dateInput.addEventListener('change', updateFriendlyDate);
 
       if (editingRow) {
-        if (!preselectedAccount) throw new Error('missing account for edit');
-
-        const [existing] = await sheetsValuesGet(
-          spreadsheetId,
-          `'${preselectedAccount}'!A${editingRow}:C${editingRow}`,
-          token
-        );
+        const [existing] = existingRows;
         if (!existing) throw new Error('transaction not found');
 
         const [date, description, amount] = existing;

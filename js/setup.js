@@ -98,7 +98,10 @@ if (token) {
         saveButton.textContent = 'Save Changes';
         cancelButton.hidden = false;
 
-        const metaRows = await sheetsValuesGet(spreadsheetId, `'${META_SHEET_TITLE}'!A2:F`, token);
+        const [metaRows, tabRows] = await Promise.all([
+          sheetsValuesGet(spreadsheetId, `'${META_SHEET_TITLE}'!A2:F`, token),
+          sheetsValuesGet(spreadsheetId, `'${editingTabName}'!A2:D`, token),
+        ]);
         const index = metaRows.findIndex(([tabName]) => tabName === editingTabName);
         if (index === -1) throw new Error('account not found');
         metaRow = index + 2;
@@ -114,10 +117,9 @@ if (token) {
         form.category.value = category;
         balanceSymbolEl.textContent = currencySymbol(currency);
 
-        const [openingRow] = await sheetsValuesGet(spreadsheetId, `'${editingTabName}'!A2:D2`, token);
+        const [openingRow, ...laterRows] = tabRows;
         balanceInput.value = formatAmount(Number(openingRow[3]));
 
-        const laterRows = await sheetsValuesGet(spreadsheetId, `'${editingTabName}'!A3:A`, token);
         if (laterRows.length > 0) {
           balanceInput.disabled = true;
           balanceLockHintEl.hidden = false;
