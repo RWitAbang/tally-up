@@ -49,14 +49,14 @@ Build mode: learn
   Learner check: Log a real transaction from your phone, then open your actual Google Sheet and watch the row — with its formula — already sitting there.
   Commit: `Add transaction logging writing directly to the Sheet, with account detail view`
 
-- [ ] **5. Fix a mistake: edit or delete a transaction**
+- [x] **5. Fix a mistake: edit or delete a transaction**
   Becomes usable: Tapping a past transaction lets you correct or remove it, with every balance below it catching up automatically.
   Why now: Mistakes are inevitable in a fast-entry tool, and this is the first real test that the formula-based balance actually behaves correctly under edits and deletes, not just appends.
-  PRD ref: `prd.md > Add / Edit / Delete Transaction`
-  Spec ref: `spec.md > Components > Add / Edit / Delete Transaction` (edit/delete path)
-  Build: Extend `transaction.html`/`js/transaction.js` to handle an edit/delete mode: pre-fill the form with the existing entry, show Edit/Delete. Edit calls `values.update` on that row's Date/Description/Amount only (the Balance formula is relative and keeps working). Delete uses `spreadsheets.batchUpdate`'s `deleteDimension` (a structural row delete, not just clearing cells).
-  Verify (mechanical): Edit an existing test transaction's amount and confirm the account balance recalculates correctly. Delete a test transaction and confirm every row below it still shows the correct running balance, with no `#REF!` errors anywhere in the sheet.
-  Learner check: Tap a transaction you logged, change its amount, save, and confirm the balance is right — then delete a test transaction and open the Sheet directly to confirm nothing broke below it.
+  PRD ref: `prd.md > Add / Edit / Delete Transaction`, `prd.md > Account Detail` (multi-select delete with undo)
+  Spec ref: `spec.md > Components > Add / Edit / Delete Transaction` (edit/delete path, formula repair)
+  Build: Extend `transaction.html`/`js/transaction.js` to handle an edit/delete mode: pre-fill the form with the existing entry, show Delete. Edit calls `values.update` on that row's Date/Description/Amount only. Extend `account.html`/`js/account.js` with Select mode: multi-select transactions, Delete removes them from the in-memory list immediately and shows an Undo banner; only once the undo window elapses (or another delete starts) does the real deletion run — `spreadsheets.batchUpdate`'s `deleteDimension` for each selected row (descending row order, one batchUpdate call), followed by rewriting every surviving row's Balance formula (`=D{row-1}+C{row}`) so the chain never references a deleted cell.
+  Verify (mechanical): Edit an existing test transaction's amount and confirm the account balance recalculates correctly. Select and delete two test transactions, let the undo window elapse, and confirm every surviving row shows the correct running balance with no `#REF!` errors anywhere in the sheet. Select and delete a transaction, then tap Undo before the window elapses, and confirm the Sheet was never touched.
+  Learner check: Tap a transaction you logged, change its amount, save, and confirm the balance is right — then select a couple of test transactions, delete them, try Undo once, then let a real delete go through and open the Sheet directly to confirm nothing broke below it.
   Commit: `Add transaction editing and structural deletion`
 
 - [ ] **6. Fix a mistake in an account's own details**
@@ -97,4 +97,6 @@ Build mode: learn
 ## Revisions
 
 - **Slice 1:** The spec assumed a fully silent, automatic token refresh on every page load (`requestAccessToken({prompt: ''})` with no user action). Live testing showed Google's library blocks that call unless it runs in direct response to a click — it cannot run invisibly on page load, full stop. Fix: cache the access token itself in `sessionStorage` with its expiry. Within one browser tab, navigation stays fully invisible; a new tab or an expired token (~1hr) shows one "Continue to Tally Up" tap before continuing. Discussed with the learner and agreed before building. See `spec.md > Google Auth & Sheet Locator > Revised: Staying Signed In`.
+- **Slice 5:** The spec assumed deleting a transaction row (`deleteDimension`) would leave every other formula intact ("every formula below it automatically shift to reference the correct new row above"). Live testing proved this wrong: the row that shifts up into the deleted row's old position had its Balance formula directly reference that now-gone cell, producing a real `#REF!` error, not a graceful shift. Fix: after any structural delete, re-write every surviving transaction row's Balance formula from scratch (`=D{row-1}+C{row}` for every row), so the chain is always correct regardless of which row(s) were removed. Internal correction — the user-visible behavior (balances are correct after a delete) is unchanged, so no discussion was needed. See `spec.md > Add / Edit / Delete Transaction`.
+- **Slice 5 (scope):** The learner asked to keep the PRD's original "multi-select delete with a short undo window" rather than the checklist's narrower single-transaction delete. Built as originally speced in `prd.md > Account Detail`: select several transactions, delete removes them from view immediately and defers the real Sheet write for a few seconds behind an Undo banner (clicking Undo just restores the in-memory list — no Sheet call happens until the window elapses).
 

@@ -41,6 +41,18 @@ export async function sheetsGetTabTitles(spreadsheetId, token) {
   return new Set((data.sheets || []).map((s) => s.properties.title));
 }
 
+// deleteDimension needs the tab's numeric sheetId, not its title.
+export async function sheetsGetSheetId(spreadsheetId, tabName, token) {
+  const res = await fetch(
+    `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?fields=sheets.properties`,
+    { headers: headers(token) }
+  );
+  const data = await handle(res, 'Sheets get');
+  const sheet = (data.sheets || []).find((s) => s.properties.title === tabName);
+  if (!sheet) throw new Error(`tab not found: ${tabName}`);
+  return sheet.properties.sheetId;
+}
+
 export async function sheetsBatchUpdate(spreadsheetId, requests, token) {
   const res = await fetch(
     `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}:batchUpdate`,

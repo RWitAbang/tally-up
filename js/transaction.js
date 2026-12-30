@@ -1,8 +1,10 @@
 import { requireToken, findTaggedSheet } from './google-auth.js';
 import { sheetsValuesGet, sheetsValuesUpdate } from './sheets-api.js';
-import { parseAmount, attachLiveAmountFormatting, currencySymbol } from './currency.js';
+import { deleteTransactionRows } from './transaction-delete.js';
+import { parseAmount, formatAmount, attachLiveAmountFormatting, currencySymbol } from './currency.js';
 import { accountTypeLabel } from './account-types.js';
 import { formatDateFriendly } from './date-utils.js';
+import { showConfirmDialog } from './confirm-dialog.js';
 
 const META_SHEET_TITLE = '_Tally Accounts';
 
@@ -14,6 +16,7 @@ if (token) {
   } else {
     const params = new URLSearchParams(window.location.search);
     const preselectedAccount = params.get('account');
+    const editingRow = params.get('transaction');
 
     const statusEl = document.getElementById('status');
     const form = document.getElementById('transaction-form');
@@ -26,6 +29,8 @@ if (token) {
     const amountErrorEl = document.getElementById('amount-error');
     const errorEl = document.getElementById('error');
     const saveButton = document.getElementById('save-button');
+    const deleteButton = document.getElementById('delete');
+    const pageTitle = document.getElementById('page-title');
 
     attachLiveAmountFormatting(amountInput);
 
@@ -64,10 +69,37 @@ if (token) {
       accountSelect.addEventListener('change', updateAmountSymbol);
       dateInput.addEventListener('change', updateFriendlyDate);
 
-      dateInput.value = new Date().toISOString().slice(0, 10);
-      accountSelect.value = preselectedAccount || '';
-      updateAmountSymbol();
-      updateFriendlyDate();
+      if (editingRow) {
+        if (!preselectedAccount) throw new Error('missing account for edit');
+
+        const [existing] = await sheetsValuesGet(
+          spreadsheetId,
+          `'${preselectedAccount}'!A${editingRow}:C${editingRow}`,
+          token
+        );
+        if (!existing) throw new Error('transaction not found');
+
+        const [date, description, amount] = existing;
+        const signedAmount = Number(amount);
+
+        pageTitle.textContent = 'Edit Transaction';
+        saveButton.textContent = 'Save Changes';
+        deleteButton.hidden = false;
+
+        accountSelect.value = preselectedAccount;
+        accountSelect.disabled = true;
+        form.type.value = signedAmount < 0 ? 'expense' : 'inflow';
+        dateInput.value = date;
+        descriptionInput.value = description || '';
+        amountInput.value = formatAmount(Math.abs(signedAmount));
+        updateAmountSymbol();
+        updateFriendlyDate();
+      } else {
+        dateInput.value = new Date().toISOString().slice(0, 10);
+        accountSelect.value = preselectedAccount || '';
+        updateAmountSymbol();
+        updateFriendlyDate();
+      }
 
       statusEl.textContent = '';
       form.hidden = false;
@@ -96,32 +128,54 @@ if (token) {
         const originalButtonText = saveButton.textContent;
         saveButton.disabled = true;
         saveButton.textContent = 'Saving…';
+        const signedAmount = type === 'inflow' ? amount : -amount;
 
         try {
-          const existingRows = await sheetsValuesGet(spreadsheetId, `'${tabName}'!A:A`, token);
-          const nextRow = existingRows.length + 1;
-          const signedAmount = type === 'inflow' ? amount : -amount;
+          if (editingRow) {
+            await sheetsValuesUpdate(
+              spreadsheetId,
+              `'${tabName}'!A${editingRow}:C${editingRow}`,
+              [[date, description, signedAmount]],
+              token,
+              'RAW'
+            );
+          } else {
+            const existingRows = await sheetsValuesGet(spreadsheetId, `'${tabName}'!A:A`, token);
+            const nextRow = existingRows.length + 1;
 
-          await sheetsValuesUpdate(
-            spreadsheetId,
-            `'${tabName}'!A${nextRow}:C${nextRow}`,
-            [[date, description, signedAmount]],
-            token,
-            'RAW'
-          );
-          await sheetsValuesUpdate(
-            spreadsheetId,
-            `'${tabName}'!D${nextRow}:D${nextRow}`,
-            [[`=D${nextRow - 1}+C${nextRow}`]],
-            token,
-            'USER_ENTERED'
-          );
+            await sheetsValuesUpdate(
+              spreadsheetId,
+              `'${tabName}'!A${nextRow}:C${nextRow}`,
+              [[date, description, signedAmount]],
+              token,
+              'RAW'
+            );
+            await sheetsValuesUpdate(
+              spreadsheetId,
+              `'${tabName}'!D${nextRow}:D${nextRow}`,
+              [[`=D${nextRow - 1}+C${nextRow}`]],
+              token,
+              'USER_ENTERED'
+            );
+          }
 
           backToAccount(tabName);
         } catch {
           errorEl.textContent = "couldn't save — try again";
           saveButton.disabled = false;
           saveButton.textContent = originalButtonText;
+        }
+      });
+
+      deleteButton.addEventListener('click', async () => {
+        const confirmed = await showConfirmDialog("Delete this transaction? This can't be undone.", 'Delete');
+        if (!confirmed) return;
+
+        try {
+          await deleteTransactionRows(spreadsheetId, preselectedAccount, [Number(editingRow)], token);
+          backToAccount(preselectedAccount);
+        } catch {
+          errorEl.textContent = "couldn't delete — try again";
         }
       });
 
