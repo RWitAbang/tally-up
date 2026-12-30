@@ -69,7 +69,7 @@ Build mode: learn
   Learner check: Edit one of your test accounts' details and confirm both the dashboard and the actual tab name in your Sheet update correctly.
   Commit: `Add account editing, including live tab renaming`
 
-- [ ] **7. Bring your real workbook in**
+- [x] **7. Bring your real workbook in**
   Becomes usable: Your actual years-long Excel habit, brought into the new Sheet — the real payoff of this rebuild, since your real workbook already matches the import's column shape.
   Why now: Last, because it reads/writes through every piece built so far (tab creation, metadata rows, formula-based balances); building it earlier would mean importing against incomplete plumbing.
   PRD ref: `prd.md > Account Setup` (Importing history, Importing several accounts at once)

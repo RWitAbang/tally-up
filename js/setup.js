@@ -10,6 +10,9 @@ import {
 import { formatAmount, parseAmount, attachLiveAmountFormatting, currencySymbol } from './currency.js';
 import { allowedCurrenciesForType, restrictCurrencyOptions } from './account-currency-rules.js';
 import { uniqueTabName } from './sheet-naming.js';
+import { downloadImportTemplate, parseImportFile } from './import-transactions.js';
+import { writeImportedAccount } from './import-write.js';
+import { formatDateFriendly } from './date-utils.js';
 
 const META_SHEET_TITLE = '_Tally Accounts';
 
@@ -49,6 +52,131 @@ if (token) {
     const accountTypeSelect = document.getElementById('account_type');
     const balanceSymbolEl = document.getElementById('balance-symbol');
     const confirmMessageEl = document.getElementById('confirm-message');
+    const importQuestionEl = document.getElementById('import-question');
+    const importChoiceYesButton = document.getElementById('import-choice-yes');
+    const importChoiceNoButton = document.getElementById('import-choice-no');
+    const importSectionEl = document.getElementById('import-section');
+    const importHeaderEl = document.getElementById('import-header');
+    const downloadTemplateButton = document.getElementById('download-template');
+    const uploadTemplateButton = document.getElementById('upload-template');
+    const importFileInput = document.getElementById('import-file');
+    const importFilenameEl = document.getElementById('import-filename');
+    const importErrorEl = document.getElementById('import-error');
+    const importPreviewEl = document.getElementById('import-preview');
+    const importSummaryEl = document.getElementById('import-summary');
+    const importSkippedEl = document.getElementById('import-skipped');
+    const accountFieldsEl = document.getElementById('account-fields');
+    const manualBalanceFieldEl = document.getElementById('manual-balance-field');
+    const importBalanceReadoutEl = document.getElementById('import-balance-readout');
+
+    let pendingImport = null;
+
+    function resetImportState() {
+      pendingImport = null;
+      importFileInput.value = '';
+      importFilenameEl.hidden = true;
+      importErrorEl.textContent = '';
+      importPreviewEl.hidden = true;
+      importHeaderEl.hidden = false;
+    }
+
+    function updateImportBalanceReadout() {
+      importBalanceReadoutEl.textContent =
+        `Starting Balance: ${currencySymbol(currencySelect.value)}${formatAmount(pendingImport.startingBalance)} (from your imported file)`;
+    }
+
+    function showImportChoice() {
+      accountFieldsEl.hidden = true;
+      importSectionEl.hidden = false;
+      resetImportState();
+      balanceInput.value = '';
+    }
+
+    function showManualEntry() {
+      importQuestionEl.hidden = true;
+      importSectionEl.hidden = true;
+      resetImportState();
+      balanceInput.value = '';
+      accountFieldsEl.hidden = false;
+      manualBalanceFieldEl.hidden = false;
+      importBalanceReadoutEl.hidden = true;
+    }
+
+    importChoiceYesButton.addEventListener('click', showImportChoice);
+    importChoiceNoButton.addEventListener('click', showManualEntry);
+
+    downloadTemplateButton.addEventListener('click', async () => {
+      try {
+        await downloadImportTemplate();
+      } catch (err) {
+        importErrorEl.textContent = err.message;
+      }
+    });
+    uploadTemplateButton.addEventListener('click', () => importFileInput.click());
+
+    importFileInput.addEventListener('change', async () => {
+      importErrorEl.textContent = '';
+      importPreviewEl.hidden = true;
+      pendingImport = null;
+
+      const file = importFileInput.files[0];
+      if (!file) {
+        importFilenameEl.hidden = true;
+        return;
+      }
+
+      importFilenameEl.textContent = `Selected: ${file.name}`;
+      importFilenameEl.hidden = false;
+
+      try {
+        const result = await parseImportFile(file);
+        if (result.transactions.length === 0) {
+          importErrorEl.textContent = 'no valid transactions found in this file';
+          importFileInput.value = '';
+          importFilenameEl.hidden = true;
+          return;
+        }
+
+        pendingImport = result;
+        balanceInput.value = formatAmount(result.startingBalance);
+        importQuestionEl.hidden = true;
+        importHeaderEl.hidden = true;
+        importFilenameEl.textContent = `Uploaded: ${file.name}`;
+        accountFieldsEl.hidden = false;
+        manualBalanceFieldEl.hidden = true;
+        importBalanceReadoutEl.hidden = false;
+        updateImportBalanceReadout();
+
+        const dates = result.transactions.map((t) => t.date).sort();
+        const count = result.transactions.length;
+        importSummaryEl.textContent =
+          `Found ${count} transaction${count === 1 ? '' : 's'}, from ${formatDateFriendly(dates[0])} to ` +
+          `${formatDateFriendly(dates[dates.length - 1])}. Starting balance set to ${formatAmount(result.startingBalance)}.`;
+
+        importSkippedEl.innerHTML = '';
+        if (result.skipped.length > 0) {
+          const header = document.createElement('li');
+          header.textContent = `${result.skipped.length} row${result.skipped.length === 1 ? '' : 's'} skipped:`;
+          importSkippedEl.appendChild(header);
+          for (const skip of result.skipped.slice(0, 10)) {
+            const li = document.createElement('li');
+            li.textContent = `Row ${skip.row}: ${skip.reason}`;
+            importSkippedEl.appendChild(li);
+          }
+          if (result.skipped.length > 10) {
+            const li = document.createElement('li');
+            li.textContent = `…and ${result.skipped.length - 10} more`;
+            importSkippedEl.appendChild(li);
+          }
+        }
+
+        importPreviewEl.hidden = false;
+      } catch (err) {
+        importErrorEl.textContent = err.message;
+        importFileInput.value = '';
+        importFilenameEl.hidden = true;
+      }
+    });
 
     cancelButton.addEventListener('click', () => {
       window.location.href = 'dashboard.html';
@@ -60,6 +188,7 @@ if (token) {
 
     currencySelect.addEventListener('change', () => {
       balanceSymbolEl.textContent = currencySymbol(currencySelect.value);
+      if (pendingImport) updateImportBalanceReadout();
     });
     balanceSymbolEl.textContent = currencySymbol(currencySelect.value);
 
@@ -70,6 +199,7 @@ if (token) {
       if (!allowed.includes(currencySelect.value)) {
         currencySelect.value = allowed[0];
         balanceSymbolEl.textContent = currencySymbol(currencySelect.value);
+        if (pendingImport) updateImportBalanceReadout();
       }
     });
 
@@ -97,6 +227,9 @@ if (token) {
         pageTitle.textContent = 'Edit Account';
         saveButton.textContent = 'Save Changes';
         cancelButton.hidden = false;
+        importQuestionEl.hidden = true;
+        importSectionEl.hidden = true;
+        accountFieldsEl.hidden = false;
 
         const [metaRows, tabRows] = await Promise.all([
           sheetsValuesGet(spreadsheetId, `'${META_SHEET_TITLE}'!A2:F`, token),
@@ -212,16 +345,22 @@ if (token) {
         const tabName = uniqueTabName(bankName, accountType, existingTitles);
 
         await sheetsBatchUpdate(spreadsheetId, [{ addSheet: { properties: { title: tabName } } }], token);
-        await sheetsValuesUpdate(
-          spreadsheetId,
-          `'${tabName}'!A1:D2`,
-          [
-            ['Date', 'Description', 'Amount', 'Balance'],
-            [todayISODate(), 'Starting Balance', '', startingBalance],
-          ],
-          token,
-          'RAW'
-        );
+
+        if (pendingImport) {
+          await writeImportedAccount(spreadsheetId, tabName, startingBalance, pendingImport.transactions, token);
+        } else {
+          await sheetsValuesUpdate(
+            spreadsheetId,
+            `'${tabName}'!A1:D2`,
+            [
+              ['Date', 'Description', 'Amount', 'Balance'],
+              [todayISODate(), 'Starting Balance', '', startingBalance],
+            ],
+            token,
+            'RAW'
+          );
+        }
+
         await sheetsValuesAppend(
           spreadsheetId,
           `'${META_SHEET_TITLE}'!A1:F1`,
@@ -230,8 +369,11 @@ if (token) {
           'RAW'
         );
 
-        confirmMessageEl.textContent = 'Account added!';
+        confirmMessageEl.textContent = pendingImport
+          ? `Account added! Imported ${pendingImport.transactions.length} transaction${pendingImport.transactions.length === 1 ? '' : 's'}.`
+          : 'Account added!';
         form.reset();
+        resetImportState();
         saveButton.disabled = false;
         saveButton.textContent = 'Save Account';
         formSection.hidden = true;
@@ -249,6 +391,11 @@ if (token) {
       confirmSection.hidden = true;
       formSection.hidden = false;
       cancelButton.hidden = false;
+      importQuestionEl.hidden = false;
+      importSectionEl.hidden = true;
+      accountFieldsEl.hidden = true;
+      resetImportState();
+      balanceInput.value = '';
       balanceSymbolEl.textContent = currencySymbol(currencySelect.value);
     });
 
